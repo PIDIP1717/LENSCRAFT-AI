@@ -4,16 +4,17 @@ Native Android (Kotlin, Compose, Camera2) computational portrait camera. Initial
 
 ## Status
 
-**Milestone 1 builds in GitHub Actions. It has not been run on any device.**
+**Builds in GitHub Actions and passes an emulator test. Not yet verified on a physical phone.**
 
 | Area | State |
 |---|---|
-| Camera2 preview, capture, RAW/JPEG, manual controls | Written, untested |
-| Gallery and share | Written, untested |
-| GitHub Actions debug and release workflows | Debug workflow passes; release workflow never run |
-| Pure camera arithmetic (`CameraMath`) | 5 tests passed on a desktop JVM |
-| Compilation | Debug APK and unit tests pass in CI |
-| Segmentation, hair, matting, depth, bokeh, portrait modes, editor | Not started (milestones 2-6) |
+| Camera preview, rear/front capture, saving, gallery listing | Pass on Android 11 emulator |
+| Person/hair segmentation, matte, depth, blur, export | Pass on emulator with one sample portrait |
+| Halo, sharp subject, aperture, focus, bokeh shapes | Unit tests on synthetic scenes |
+| Portrait editor screen, manual controls, RAW, flash, share | Built, not exercised |
+| Dedicated matting network, hardware depth, GPU rendering, live portrait preview | Not implemented |
+
+Models: see [docs/MODELS.md](docs/MODELS.md). The bokeh renderer runs on the CPU.
 
 ## Build
 Push to GitHub. The `Android build` workflow uploads `lenscraft-ai-debug-apk` under the run's Artifacts.
@@ -35,6 +36,8 @@ reinstalled app may no longer list them). A release keystore stored as secrets a
 - [ ] ISO, shutter, EV, focus, white balance, locks, zoom, flash
 - [ ] Leave the app and return; switch cameras repeatedly
 - [ ] Gallery thumbnails, open, share
+- [ ] Portrait editor: modes, sliders, tap to focus, Before, Hair mask, Depth, Export
+- [ ] Curly or loose hair, glasses, dark hair on a dark background
 - [ ] INFO > Share: send the camera report back for tuning
 
 ## Known limits
