@@ -4,15 +4,15 @@ Native Android (Kotlin, Compose, Camera2) computational portrait camera. Initial
 
 ## Status
 
-**Milestone 1 source written. It has not been compiled as an app or run on any device.**
+**Milestone 1 builds in GitHub Actions. It has not been run on any device.**
 
 | Area | State |
 |---|---|
 | Camera2 preview, capture, RAW/JPEG, manual controls | Written, untested |
 | Gallery and share | Written, untested |
-| GitHub Actions debug and release workflows | Written, never run |
+| GitHub Actions debug and release workflows | Debug workflow passes; release workflow never run |
 | Pure camera arithmetic (`CameraMath`) | 5 tests passed on a desktop JVM |
-| Type check of camera, capture, gallery | Partial: against API 23 only, newer APIs unchecked; Compose UI unchecked |
+| Compilation | Debug APK and unit tests pass in CI |
 | Segmentation, hair, matting, depth, bokeh, portrait modes, editor | Not started (milestones 2-6) |
 
 ## Build
