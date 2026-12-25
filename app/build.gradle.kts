@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -93,7 +95,7 @@ val downloadModels by tasks.registering {
                 uri(url).toURL().openStream().use { input -> partial.outputStream().use { input.copyTo(it) } }
                 check(partial.renameTo(target)) { "Could not store $name" }
             }
-            val actual = java.security.MessageDigest.getInstance("SHA-256")
+            val actual = MessageDigest.getInstance("SHA-256")
                 .digest(target.readBytes()).joinToString("") { "%02x".format(it) }
             logger.lifecycle("MODEL $name $actual")
             check(expected.isEmpty() || expected == actual) { "Checksum mismatch for $name: $actual" }
