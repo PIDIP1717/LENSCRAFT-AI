@@ -5,3 +5,6 @@ local.properties
 *.iml
 *.keystore
 *.jks
+app/src/main/assets/*.tflite
+app/src/main/assets/*.part
+app/src/androidTest/assets/

@@ -14,6 +14,7 @@ import android.hardware.camera2.CaptureResult
 import android.hardware.camera2.TotalCaptureResult
 import android.hardware.camera2.params.OutputConfiguration
 import android.hardware.camera2.params.SessionConfiguration
+import android.net.Uri
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.SystemClock
@@ -35,6 +36,8 @@ data class EngineState(
     val ready: Boolean = false,
     val capturing: Boolean = false,
     val message: String? = null,
+    /** The newest saved JPEG, so the portrait editor can open it. */
+    val lastPhoto: Uri? = null,
 )
 
 /** Camera2 controller. Every mutable field is confined to the camera thread. */
@@ -202,8 +205,14 @@ class CameraEngine(context: Context, private val gallery: GalleryManager) {
         val stills = CaptureManager(
             gallery, handler, manager.getCameraCharacteristics(camera.id),
             jpegSize.takeIf { format.jpeg }, camera.rawSize.takeIf { format.raw },
-        ) { error ->
-            _state.update { it.copy(capturing = false, message = error ?: "Saved to Pictures/LenscraftAI") }
+        ) { error, jpeg ->
+            _state.update {
+                it.copy(
+                    capturing = false,
+                    message = error ?: "Saved to Pictures/LenscraftAI",
+                    lastPhoto = jpeg ?: it.lastPhoto,
+                )
+            }
         }
         captureManager = stills
         _state.update { it.copy(previewSize = preview, settings = it.settings.copy(jpegSize = jpegSize, format = format)) }

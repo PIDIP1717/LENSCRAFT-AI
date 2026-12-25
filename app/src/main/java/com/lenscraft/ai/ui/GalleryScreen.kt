@@ -3,6 +3,7 @@ package com.lenscraft.ai.ui
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,20 +35,22 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-fun GalleryScreen(gallery: GalleryManager, onClose: () -> Unit) {
+fun GalleryScreen(gallery: GalleryManager, onEdit: (Uri) -> Unit, onClose: () -> Unit) {
     val context = LocalContext.current
     val photos by produceState(emptyList<Photo>()) { value = withContext(Dispatchers.IO) { gallery.list() } }
 
     Column(Modifier.fillMaxSize().systemBarsPadding()) {
         TextButton(onClick = onClose) { Text("BACK") }
-        if (photos.isEmpty()) Text("No photographs yet.", Modifier.padding(16.dp))
+        Text(if (photos.isEmpty()) "No photographs yet." else "Tap a JPEG to open the portrait editor.", Modifier.padding(16.dp))
         LazyVerticalGrid(GridCells.Fixed(3)) {
             items(photos, key = { it.uri.toString() }) { photo ->
                 val bitmap by produceState<Bitmap?>(null, photo.uri) {
                     value = withContext(Dispatchers.IO) { gallery.thumbnail(photo) }
                 }
                 Box(
-                    Modifier.aspectRatio(1f).padding(1.dp).background(Color.DarkGray).clickable { open(context, photo) },
+                    Modifier.aspectRatio(1f).padding(1.dp).background(Color.DarkGray).clickable {
+                        if (photo.mimeType == "image/jpeg") onEdit(photo.uri) else open(context, photo)
+                    },
                     contentAlignment = Alignment.BottomStart,
                 ) {
                     bitmap?.let {

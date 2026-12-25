@@ -6,6 +6,7 @@
 
     <application
         android:allowBackup="false"
+        android:largeHeap="true"
         android:icon="@drawable/ic_launcher"
         android:label="LENSCRAFT AI"
         android:theme="@android:style/Theme.Material.NoActionBar">

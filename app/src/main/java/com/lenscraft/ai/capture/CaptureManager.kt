@@ -7,6 +7,7 @@ import android.hardware.camera2.TotalCaptureResult
 import android.media.ExifInterface
 import android.media.Image
 import android.media.ImageReader
+import android.net.Uri
 import android.os.Handler
 import android.util.Size
 import android.view.Surface
@@ -25,7 +26,7 @@ class CaptureManager(
     private val characteristics: CameraCharacteristics,
     jpegSize: Size?,
     rawSize: Size?,
-    private val onFinished: (error: String?) -> Unit,
+    private val onFinished: (error: String?, jpeg: Uri?) -> Unit,
 ) {
     private val jpegReader = jpegSize?.let { reader(it, ImageFormat.JPEG) }
     private val rawReader = rawSize?.let { reader(it, ImageFormat.RAW_SENSOR) }
@@ -66,7 +67,7 @@ class CaptureManager(
     fun fail(message: String) {
         if (shot == null) return
         discard()
-        onFinished(message)
+        onFinished(message, null)
     }
 
     private fun saveIfComplete() {
@@ -75,12 +76,13 @@ class CaptureManager(
         if (jpegReader != null && current.jpeg == null) return
         if (rawReader != null && current.raw == null) return
 
+        var jpeg: Uri? = null
         val error = runCatching {
             current.jpeg?.let { image ->
                 // The camera's JPEG bytes are stored untouched to preserve original quality.
                 val buffer = image.planes[0].buffer
                 val bytes = ByteArray(buffer.remaining()).also { buffer.get(it) }
-                gallery.save("${current.name}.jpg", "image/jpeg") { it.write(bytes) }
+                jpeg = gallery.save("${current.name}.jpg", "image/jpeg") { it.write(bytes) }
             }
             current.raw?.let { image ->
                 DngCreator(characteristics, result).use { dng ->
@@ -91,7 +93,7 @@ class CaptureManager(
         }.exceptionOrNull()
 
         discard()
-        onFinished(error?.let { "Save failed: ${it.message}" })
+        onFinished(error?.let { "Save failed: ${it.message}" }, jpeg)
     }
 
     private fun exifOrientation(degrees: Int) = when (degrees) {

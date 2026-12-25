@@ -2,6 +2,7 @@ package com.lenscraft.ai.ui
 
 import android.content.Intent
 import android.graphics.SurfaceTexture
+import android.net.Uri
 import android.hardware.camera2.CameraMetadata
 import android.view.OrientationEventListener
 import android.view.TextureView
@@ -30,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -50,16 +52,30 @@ import com.lenscraft.ai.camera.CameraSettings
 import com.lenscraft.ai.camera.EngineState
 import com.lenscraft.ai.camera.FlashMode
 import com.lenscraft.ai.camera.OutputFormat
+import com.lenscraft.ai.portrait.core.PortraitMode
 import kotlin.math.exp
 import kotlin.math.ln
 
 @Composable
-fun CameraScreen(engine: CameraEngine, onGallery: () -> Unit) {
+fun CameraScreen(
+    engine: CameraEngine,
+    portraitMode: PortraitMode?,
+    onPortraitMode: (PortraitMode?) -> Unit,
+    onPortraitShot: (Uri) -> Unit,
+    onGallery: () -> Unit,
+) {
     val state by engine.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var degrees by remember { mutableIntStateOf(0) }
     var panel by remember { mutableStateOf(false) }
     var info by remember { mutableStateOf(false) }
+
+    // Only a photo taken while this screen is open should jump to the editor.
+    val previous = remember { engine.state.value.lastPhoto }
+    LaunchedEffect(state.lastPhoto) {
+        val photo = state.lastPhoto
+        if (photo != null && photo != previous && portraitMode != null) onPortraitShot(photo)
+    }
 
     DisposableEffect(Unit) {
         val listener = object : OrientationEventListener(context) {
@@ -110,6 +126,20 @@ fun CameraScreen(engine: CameraEngine, onGallery: () -> Unit) {
 
         val camera = state.camera
         if (panel && camera != null) ManualPanel(engine, state, camera)
+
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FilterChip(portraitMode == null, { onPortraitMode(null) }, { Text("Photo") })
+            PortraitMode.entries.forEach { mode ->
+                FilterChip(portraitMode == mode, {
+                    onPortraitMode(mode)
+                    // The editor needs a JPEG.
+                    if (state.settings.format == OutputFormat.RAW) engine.update { it.copy(format = OutputFormat.RAW_JPEG) }
+                }, { Text(mode.label) })
+            }
+        }
 
         Row(
             Modifier.fillMaxWidth().padding(vertical = 16.dp),
