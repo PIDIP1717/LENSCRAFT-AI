@@ -17,7 +17,7 @@ android {
         versionCode = 2
         versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // Phones use arm64. The CI emulator passes -Pabi=x86_64.
+        // Phones use arm64. The CI emulator passes -Pabi=x86, which MediaPipe 0.10.14 ships.
         ndk { abiFilters += (project.findProperty("abi") as String?) ?: "arm64-v8a" }
     }
 

@@ -32,11 +32,11 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
-          arch: x86_64
+          arch: x86
           ram-size: 4096M
           heap-size: 576M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
-          script: adb logcat -G 16M; ./gradlew --no-daemon connectedDebugAndroidTest -Pabi=x86_64; status=$?; adb logcat -d -s LCTEST LCIMG AndroidRuntime TestRunner Lenscraft > device.log; exit $status
+          script: adb logcat -G 16M; ./gradlew --no-daemon connectedDebugAndroidTest -Pabi=x86; status=$?; adb logcat -d -s LCTEST LCIMG AndroidRuntime TestRunner Lenscraft > device.log; exit $status
       - name: Show device log
         if: always()
         run: cat device.log || true
